@@ -1,0 +1,6 @@
+id: no-debug
+language: TypeScript
+severity: warning
+message: Remove debug calls before shipping.
+rule:
+  pattern: console.debug($$$ARGS)

@@ -1,0 +1,61 @@
+{
+  "name": "quality-kit",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Offline TypeScript checks for projects and CI with Oxc, Fallow and ast-grep.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Anakonn/quality-kit.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "bin": {
+    "quality-kit": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./config.schema.json": "./schemas/config-v1.schema.json",
+    "./report.schema.json": "./schemas/report-v1.schema.json"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "LICENSE",
+    "README.md",
+    "NOTICE.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js',0o755)\"",
+    "test": "pnpm run build && node --test test/*.test.mjs",
+    "prepack": "pnpm run build",
+    "format": "oxfmt --write src test scripts",
+    "lint": "oxlint --deny-warnings src test scripts",
+    "quality": "pnpm run build && node dist/cli.js check --max-warnings 0",
+    "smoke": "pnpm run build && node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@ast-grep/cli": "0.51.4",
+    "ajv": "8.20.0",
+    "fallow": "3.59.1",
+    "oxc-parser": "0.163.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "picomatch": "4.0.7",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/picomatch": "4.0.3",
+    "typescript": "7.1.2"
+  }
+}

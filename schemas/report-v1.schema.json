@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quality Kit CLI report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "command": {
+      "enum": [
+        "check",
+        "doctor",
+        "format",
+        "lint",
+        "typecheck",
+        "dead-code",
+        "dupes",
+        "complexity",
+        "architecture",
+        "rules",
+        null
+      ]
+    },
+    "preset": {
+      "enum": [
+        "base",
+        "library",
+        "cloudflare-worker",
+        null
+      ]
+    },
+    "maxWarnings": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "enum": [
+              "format",
+              "lint",
+              "typecheck",
+              "dead-code",
+              "dupes",
+              "complexity",
+              "architecture",
+              "rules"
+            ]
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed",
+              "error",
+              "skipped"
+            ]
+          },
+          "engine": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "engineVersion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "engine",
+          "engineVersion",
+          "files",
+          "details"
+        ]
+      },
+      "minItems": 0
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "enum": [
+              "format",
+              "lint",
+              "typecheck",
+              "dead-code",
+              "dupes",
+              "complexity",
+              "architecture",
+              "rules"
+            ]
+          },
+          "ruleId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "severity": {
+            "enum": [
+              "warn",
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/location"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/location"
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "check",
+          "ruleId",
+          "severity",
+          "message",
+          "location",
+          "related"
+        ]
+      },
+      "minItems": 0
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "enum": [
+              "format",
+              "lint",
+              "typecheck",
+              "dead-code",
+              "dupes",
+              "complexity",
+              "architecture",
+              "rules",
+              null
+            ]
+          },
+          "code": {
+            "enum": [
+              "USAGE",
+              "CONFIG",
+              "NO_INPUT",
+              "MISSING_ENGINE",
+              "ENGINE_VERSION",
+              "ENGINE_FAILED",
+              "INVALID_REPORT",
+              "IO",
+              "INTERNAL"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "check",
+          "code",
+          "message"
+        ]
+      },
+      "minItems": 0
+    },
+    "changedFiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "toolErrors": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "errors",
+        "warnings",
+        "toolErrors"
+      ]
+    },
+    "exitCode": {
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "version",
+    "command",
+    "preset",
+    "maxWarnings",
+    "checks",
+    "diagnostics",
+    "failures",
+    "changedFiles",
+    "summary",
+    "exitCode"
+  ],
+  "$defs": {
+    "path": {
+      "type": "string",
+      "pattern": "^(?!\\s*$)(?!/|[A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\\\u0000-\\u001f]+$"
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "path",
+        "line",
+        "column"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "exitCode": {
+            "const": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failures": {
+            "minItems": 1,
+            "type": "array"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "toolErrors": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "failures": {
+            "maxItems": 0,
+            "type": "array"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "toolErrors": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "exitCode": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "summary": {
+            "type": "object",
+            "properties": {
+              "errors": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "not": {
+              "const": "format"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "changedFiles": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

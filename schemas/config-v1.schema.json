@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quality Kit configuration v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "preset": {
+      "enum": [
+        "base",
+        "library",
+        "cloudflare-worker"
+      ]
+    },
+    "include": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "ignore": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "entry": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "supportEntry": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "format": {
+      "anyOf": [
+        {
+          "const": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "useTabs": {
+              "type": "boolean"
+            },
+            "tabWidth": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "singleQuote": {
+              "type": "boolean"
+            },
+            "trailingComma": {
+              "enum": [
+                "none",
+                "es5",
+                "all"
+              ]
+            },
+            "printWidth": {
+              "type": "integer",
+              "minimum": 40,
+              "maximum": 240
+            },
+            "ignore": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/path"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "lint": {
+      "anyOf": [
+        {
+          "const": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "typeAware": {
+              "type": "boolean"
+            },
+            "ignore": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/path"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "typecheck": {
+      "anyOf": [
+        {
+          "const": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project": {
+              "$ref": "#/$defs/path"
+            }
+          }
+        }
+      ]
+    },
+    "deadCode": {
+      "anyOf": [
+        {
+          "const": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "devDependencyAllowlist": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "package": {
+                    "type": "string",
+                    "pattern": "^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "package",
+                  "reason"
+                ]
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "duplication": {
+      "anyOf": [
+        {
+          "const": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/path"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "minLines": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minTokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "severity": {
+              "enum": [
+                "warn",
+                "error"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "complexity": {
+      "anyOf": [
+        {
+          "const": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cyclomatic": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "cognitive": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "severity": {
+              "enum": [
+                "warn",
+                "error"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "architecture": {
+      "anyOf": [
+        {
+          "const": false
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cycles": {
+              "enum": [
+                "warn",
+                "error"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ],
+  "not": {
+    "properties": {
+      "lint": {
+        "type": "object",
+        "properties": {
+          "typeAware": {
+            "const": true
+          }
+        },
+        "required": [
+          "typeAware"
+        ]
+      },
+      "typecheck": {
+        "const": false
+      }
+    },
+    "required": [
+      "lint",
+      "typecheck"
+    ]
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "pattern": "^(?!\\s*$)(?!/|[A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\\\u0000-\\u001f]+$"
+    }
+  }
+}

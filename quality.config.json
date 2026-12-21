@@ -1,0 +1,9 @@
+{
+  "$schema": "./schemas/config-v1.schema.json",
+  "schemaVersion": 1,
+  "preset": "library",
+  "entry": ["src/index.ts", "src/cli.ts"],
+  "supportEntry": ["test/**/*.test.mjs", "scripts/**/*.mjs"],
+  "include": ["src/**/*.ts", "test/**/*.mjs", "scripts/**/*.mjs"],
+  "lint": { "typeAware": true }
+}

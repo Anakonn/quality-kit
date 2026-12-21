@@ -1,0 +1,3 @@
+allowBuilds:
+  '@ast-grep/cli': false
+  fallow: false

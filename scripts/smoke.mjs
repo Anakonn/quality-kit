@@ -1,0 +1,104 @@
+import { strict as assert } from 'node:assert';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const manager = process.argv[2] ?? 'npm';
+const install = {
+  npm: ['install', '--ignore-scripts', '--no-audit', '--no-fund'],
+  pnpm: ['install', '--ignore-scripts'],
+  bun: ['install', '--ignore-scripts']
+};
+assert.ok(Object.hasOwn(install, manager));
+const dir = mkdtempSync(join(tmpdir(), 'quality-pack-'));
+const target = join(dir, 'consumer');
+const log = { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' };
+const run = (exe, args) => execFileSync(exe, args, { ...log, cwd: target });
+const put = (path, data) =>
+  writeFileSync(join(target, path), typeof data === 'string' ? data : JSON.stringify(data));
+function pack() {
+  const [tar] = JSON.parse(
+    execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', dir], log)
+  );
+  assert.equal(tar.name, pkg.name);
+  assert.equal(tar.version, pkg.version);
+  const paths = tar.files.map((f) => f.path);
+  for (const path of [
+    'dist/cli.js',
+    'dist/index.js',
+    'dist/index.d.ts',
+    'schemas/config-v1.schema.json',
+    'schemas/report-v1.schema.json',
+    'LICENSE',
+    'README.md',
+    'NOTICE.md'
+  ]) {
+    assert.ok(paths.includes(path), 'Missing ' + path);
+  }
+  for (const name of paths)
+    assert.match(
+      name,
+      /^(?:dist\/[\w-]+(?:\.d\.ts|\.js)|schemas\/(?:config|report)-v1\.schema\.json|LICENSE|README\.md|NOTICE\.md|package\.json)$/
+    );
+  return tar.filename;
+}
+
+try {
+  const file = pack();
+  mkdirSync(join(target, 'src'), { recursive: true });
+  put('package.json', {
+    name: 'sample-library',
+    private: true,
+    type: 'module',
+    exports: './src/index.ts',
+    scripts: { quality: 'quality-kit check' },
+    devDependencies: {
+      'quality-kit': 'file:../' + file,
+      typescript: pkg.devDependencies.typescript
+    }
+  });
+  put('tsconfig.json', {
+    compilerOptions: { strict: true, skipLibCheck: true, types: [], module: 'nodenext' },
+    include: ['src', 'quality.config.ts']
+  });
+  put('src/index.ts', "export { half } from './math.js';\n");
+  put('src/math.ts', 'export function half(x: number) {\n  return x / 2;\n}\n');
+  put(
+    'quality.config.ts',
+    "import { defineConfig } from 'quality-kit';\n\nexport default defineConfig({\n  schemaVersion: 1,\n  preset: 'library',\n  lint: { typeAware: true },\n  rules: ['rule.yml']\n});\n"
+  );
+  put(
+    'rule.yml',
+    'id: no-debug\nlanguage: TypeScript\nseverity: error\nmessage: Remove the debug call.\nrule:\n  pattern: console.debug($X)\n'
+  );
+  run(manager, install[manager]);
+  const bin = join(target, 'node_modules/.bin/quality-kit');
+  assert.match(run(bin, ['--help']), /Usage/);
+  assert.equal(run(bin, ['--version']).trim(), pkg.version);
+  for (const command of ['doctor', 'check']) {
+    let report;
+    try {
+      report = JSON.parse(run(bin, [command, '--json']));
+    } catch (error) {
+      console.error(error.stdout);
+      throw error;
+    }
+    assert.equal(report.exitCode, 0);
+    assert.equal(report.checks.length, 8);
+    assert.ok(report.checks.every((c) => c.status === 'passed'));
+    assert.deepEqual(report.summary, { errors: 0, warnings: 0, toolErrors: 0 });
+  }
+  console.log(
+    manager,
+    run(manager, ['--version']).trim(),
+    file,
+    process.platform,
+    process.arch,
+    process.version,
+    '8 checks passed'
+  );
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+}
