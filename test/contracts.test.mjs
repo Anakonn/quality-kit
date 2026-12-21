@@ -3,13 +3,14 @@ import { existsSync, linkSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { defineConfig } from '../dist/index.js';
+import pkg from '../package.json' with { type: 'json' };
 import { fixture, off } from './helpers.mjs';
 
 test('help, version, init previews, declarative TypeScript and exclusive creation', (t) => {
   const p = fixture(t, true);
   assert.match(p.call().stdout, /Usage/);
   assert.match(p.call('format', '--help').stdout, /--write/);
-  assert.equal(p.call('--version').stdout, '0.1.0\n');
+  assert.equal(p.call('--version').stdout, pkg.version + '\n');
   assert.deepEqual(defineConfig({ schemaVersion: 1 }), { schemaVersion: 1 });
   const proposed = p.call('init', '--preset', 'cloudflare-worker');
   assert.match(proposed.stdout, /cloudflare-worker/);

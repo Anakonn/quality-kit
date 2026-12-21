@@ -4,26 +4,16 @@
 
 Run `quality-kit check` locally and in CI to check formatting, lint rules, TypeScript types, unused code, dependency declarations, duplication, complexity and import cycles. Add local ast-grep rules for your own conventions. Each check can run separately with the same configuration and file selection.
 
-Version 0.1.0 targets one package and one TypeScript project. Use Node.js 24 or 26 on Linux x64 or macOS arm64. Bun projects also need Node on PATH. Type checking requires TypeScript 7 in your project. Quality Kit pins its analysis tools and works offline after installation.
+Version 0.1 targets one package and one TypeScript project. Use Node.js 24 or 26 on Linux x64 or macOS arm64. Bun projects also need Node on PATH. Type checking requires TypeScript 7 in your project. Quality Kit pins its analysis tools and works offline after installation.
 
-## Try 0.1.0 from source
+## Install from npm
 
-Build a tarball from this repository. The following commands use pnpm and npm and do not require a registry release of Quality Kit.
-
-```sh
-git clone https://github.com/Anakonn/quality-kit.git
-cd quality-kit
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm test
-npm pack --ignore-scripts
-```
-
-In a TypeScript project, use the actual path of the tarball and choose one package manager. Keep your existing TypeScript 7 pin if you have one.
+Choose one command in your project. If you already use TypeScript 7, omit `typescript@7` to keep your existing version.
 
 ```sh
-npm install --save-dev --save-exact /path/to/quality-kit-0.1.0.tgz typescript@7.1.2
-pnpm add -D -E /path/to/quality-kit-0.1.0.tgz typescript@7.1.2
-bun add --dev --exact /path/to/quality-kit-0.1.0.tgz typescript@7.1.2
+npm install --save-dev --save-exact quality-kit typescript@7
+pnpm add -D -E quality-kit typescript@7
+bun add --dev --exact quality-kit typescript@7
 ```
 
 Run the installed executable from that project.
@@ -33,8 +23,6 @@ Run the installed executable from that project.
 ./node_modules/.bin/quality-kit check
 ./node_modules/.bin/quality-kit check --json --max-warnings 0 > quality-report.json
 ```
-
-For an isolated example, run `node scripts/smoke.mjs npm` from the built repository. Substitute `pnpm` or `bun` to test another manager. This packs the CLI, verifies the file list, installs a new library project and runs all eight checks.
 
 ## Choose a preset
 
@@ -98,10 +86,15 @@ JSON mode prints one document to stdout. Consume the stable `ruleId`, `severity`
 ## Development
 
 ```sh
+git clone https://github.com/Anakonn/quality-kit.git
+cd quality-kit
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm test
 pnpm run lint
 pnpm run quality
-node scripts/smoke.mjs npm
+node scripts/smoke.mjs all
 ```
 
-CI exercises the supported Node and OS combinations and runs the Linux test suite in a network namespace with networking disabled. See [dependency notices](./NOTICE.md).
+The smoke test packs the CLI once, checks the file list, then installs the archive into separate npm, pnpm and Bun projects and runs all eight checks in each. Replace `all` with one manager name to test only that manager. Use `npm pack --ignore-scripts` after building to keep a local tarball.
+
+CI exercises the supported Node and OS combinations and runs the Linux test suite in a network namespace with networking disabled. See the [release procedure](https://github.com/Anakonn/quality-kit/blob/main/docs/releasing.md) and [dependency notices](./NOTICE.md).

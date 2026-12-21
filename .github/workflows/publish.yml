@@ -1,0 +1,67 @@
+name: Publish to npm
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-npm
+  queue: max
+
+jobs:
+  validate:
+    if: github.repository == 'Anakonn/quality-kit' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a stable version tag on main
+        shell: bash
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Expected a stable vMAJOR.MINOR.PATCH tag."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo "::error::The tagged commit must be on main."
+            exit 1
+          fi
+          jq -e --arg tag "$GITHUB_REF_NAME" \
+            '.name == "quality-kit" and .private != true and ("v" + .version) == $tag' package.json \
+            || { echo "::error::Check the package name, visibility and version against the tag."; exit 1; }
+
+  verify:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+    with:
+      release: true
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          digest-mismatch: error
+      - name: Verify the archive and publish with npm OIDC
+        shell: bash
+        run: |
+          tar -xOf quality-kit.tgz package/package.json | jq -e --arg tag "$GITHUB_REF_NAME" \
+            '.name == "quality-kit" and ("v" + .version) == $tag and
+             .repository.url == "git+https://github.com/Anakonn/quality-kit.git"'
+          npm publish ./quality-kit.tgz --access public --registry=https://registry.npmjs.org/ --ignore-scripts

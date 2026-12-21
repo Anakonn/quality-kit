@@ -1,4 +1,4 @@
-# Configuration reference for 0.1.0
+# Configuration reference for 0.1.x
 
 `quality.config.ts` and `quality.config.json` use [schema version 1](../schemas/config-v1.schema.json). Run from the project directory, or pass `--root`. The CLI looks only in that directory. When both files exist, select one using `--config`. Explicit config paths are relative to the project root. All paths inside the config use that same root.
 

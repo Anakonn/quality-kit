@@ -1,23 +1,21 @@
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-const manager = process.argv[2] ?? 'npm';
+const [selection = 'npm', output] = process.argv.slice(2);
 const install = {
   npm: ['install', '--ignore-scripts', '--no-audit', '--no-fund'],
   pnpm: ['install', '--ignore-scripts'],
   bun: ['install', '--ignore-scripts']
 };
-assert.ok(Object.hasOwn(install, manager));
+const managers = selection === 'all' ? Object.keys(install) : [selection];
+for (const manager of managers) assert.ok(Object.hasOwn(install, manager));
 const dir = mkdtempSync(join(tmpdir(), 'quality-pack-'));
-const target = join(dir, 'consumer');
 const log = { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' };
-const run = (exe, args) => execFileSync(exe, args, { ...log, cwd: target });
-const put = (path, data) =>
-  writeFileSync(join(target, path), typeof data === 'string' ? data : JSON.stringify(data));
+
 function pack() {
   const [tar] = JSON.parse(
     execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', dir], log)
@@ -45,8 +43,11 @@ function pack() {
   return tar.filename;
 }
 
-try {
-  const file = pack();
+function smoke(manager, file) {
+  const target = join(dir, 'consumer-' + manager);
+  const run = (exe, args) => execFileSync(exe, args, { ...log, cwd: target });
+  const put = (path, data) =>
+    writeFileSync(join(target, path), typeof data === 'string' ? data : JSON.stringify(data));
   mkdirSync(join(target, 'src'), { recursive: true });
   put('package.json', {
     name: 'sample-library',
@@ -99,6 +100,12 @@ try {
     process.version,
     '8 checks passed'
   );
+}
+
+try {
+  const file = pack();
+  for (const manager of managers) smoke(manager, file);
+  if (output) copyFileSync(join(dir, file), output);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

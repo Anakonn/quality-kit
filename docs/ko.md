@@ -2,26 +2,23 @@
 
 Quality Kit은 TypeScript 프로젝트의 포맷, 린트, 타입, 미사용 코드, 중복, 복잡도, 순환 참조와 팀별 규칙을 한 번에 검사합니다. 첫 버전은 단일 패키지와 하나의 tsconfig를 대상으로 합니다. Linux x64 또는 macOS arm64에서 Node.js 24·26을 사용하세요. Bun 프로젝트에서도 CLI를 실행할 때 Node가 필요합니다.
 
-## 1. 패키지 준비
+## 1. npm에서 설치
 
-저장소에서 설치 파일을 직접 만들 수 있습니다. 의존성 설치 후에는 검사에 네트워크가 필요하지 않습니다.
+검사할 프로젝트에서 사용하는 패키지 관리자에 맞춰 한 줄만 실행하세요. 이미 TypeScript 7을 사용한다면 `typescript@7`은 빼고 기존 버전을 유지하세요. 설치 후에는 네트워크 없이 검사할 수 있습니다.
 
 ```sh
-git clone https://github.com/Anakonn/quality-kit.git
-cd quality-kit
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm test
-npm pack --ignore-scripts
+npm install --save-dev --save-exact quality-kit typescript@7
+pnpm add -D -E quality-kit typescript@7
+bun add --dev --exact quality-kit typescript@7
 ```
 
-외부 프로젝트를 변경하기 전에 `node scripts/smoke.mjs npm`을 실행해 보세요. 임시 라이브러리를 만들고 설치 파일로 8개 검사를 실행합니다. 마지막 인자를 `pnpm`이나 `bun`으로 바꿔도 됩니다.
+소스에서 빌드하거나 임시 프로젝트에서 8개 검사를 실행하려면 [개발 환경 안내](../README.md#development)를 참고하세요.
 
 ## 2. 검사할 프로젝트에서 실행
 
-생성한 파일의 실제 경로를 사용합니다. 프로젝트에 TypeScript 7이 이미 설치돼 있으면 해당 버전을 유지하세요.
+아래 예시는 pnpm을 사용합니다. npm이나 Bun에서는 `./node_modules/.bin/quality-kit`으로 직접 실행할 수 있습니다.
 
 ```sh
-pnpm add -D -E /path/to/quality-kit-0.1.0.tgz typescript@7.1.2
 pnpm exec quality-kit doctor
 pnpm exec quality-kit check
 ```

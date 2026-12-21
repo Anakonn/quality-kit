@@ -1,6 +1,6 @@
 {
   "name": "quality-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Offline TypeScript checks for projects and CI with Oxc, Fallow and ast-grep.",
   "repository": {
