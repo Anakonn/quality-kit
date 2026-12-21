@@ -10,7 +10,8 @@ jobs:
   verify:
     name: ${{ matrix.os }} / Node ${{ matrix.node }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Apple Silicon runners can spend more than 15 minutes waiting for a host.
+    timeout-minutes: ${{ matrix.os == 'macos-26' && 60 || 15 }}
     strategy:
       fail-fast: false
       matrix:
