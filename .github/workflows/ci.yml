@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: Run only the macOS arm64 checks (default is Linux x64)
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       release:
@@ -11,16 +16,22 @@ on:
         default: false
 permissions:
   contents: read
+
+concurrency:
+  group: verify-${{ (inputs.release || github.event_name == 'workflow_dispatch') && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     name: ${{ matrix.os }} / Node ${{ matrix.node }}
     runs-on: ${{ matrix.os }}
-    # Apple Silicon runners can spend more than 15 minutes waiting for a host.
     timeout-minutes: ${{ matrix.os == 'macos-26' && 60 || 15 }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-26]
+        os: >-
+          ${{ fromJSON(inputs.release && '["ubuntu-24.04", "macos-26"]' ||
+                       inputs.macos && '["macos-26"]' || '["ubuntu-24.04"]') }}
         node: [24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

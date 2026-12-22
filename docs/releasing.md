@@ -4,6 +4,17 @@ The [publish workflow](../.github/workflows/publish.yml) runs when a new stable
 `vMAJOR.MINOR.PATCH` tag is pushed to `Anakonn/quality-kit`. Pushing a branch or
 manually running **Verify** only runs checks. Prerelease tags are rejected.
 
+## Choose a verification run
+
+Pushes to `main` and pull requests run [Verify](../.github/workflows/ci.yml)
+on Linux x64 with Node 24 and 26. A newer commit supersedes an unfinished
+check for the same branch or pull request.
+
+To check Apple Silicon, run **Verify** manually and select the macOS option.
+This runs only macOS arm64 with Node 24 and 26. Leaving the option off runs
+Linux. Manual checks run independently of pushes. The release workflow
+always checks both platforms and uploads the tested Linux Node 24 archive.
+
 ## Release a version
 
 1. Bump `version` in `package.json`, run `pnpm test` and `pnpm run quality`, and
