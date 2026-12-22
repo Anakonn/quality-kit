@@ -1,5 +1,7 @@
 # Quality Kit 빠른 시작
 
+[사용자 안내](public/ko/index.md) · [English](public/en/index.md)
+
 Quality Kit은 TypeScript 프로젝트의 포맷, 린트, 타입, 미사용 코드, 중복, 복잡도, 순환 참조와 팀별 규칙을 한 번에 검사합니다. 첫 버전은 단일 패키지와 하나의 tsconfig를 대상으로 합니다. Linux x64 또는 macOS arm64에서 Node.js 24·26을 사용하세요. Bun 프로젝트에서도 CLI를 실행할 때 Node가 필요합니다.
 
 ## 1. npm에서 설치

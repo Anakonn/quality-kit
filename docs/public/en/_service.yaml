@@ -1,0 +1,7 @@
+name: "Quality Kit"
+alias: "Code checks"
+icon: code
+tagline: "Check a TypeScript project before sharing a change."
+description: "Run format, lint, types and code health checks with one configuration."
+groups:
+  - { id: quality-kit, label: "Quality Kit", order: 10 }

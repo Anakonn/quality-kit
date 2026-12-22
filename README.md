@@ -1,5 +1,7 @@
 # Quality Kit
 
+[User guides](https://github.com/Anakonn/quality-kit/blob/main/docs/public/en/index.md) · [한국어 사용 안내](https://github.com/Anakonn/quality-kit/blob/main/docs/public/ko/index.md)
+
 [한국어 시작 가이드](https://github.com/Anakonn/quality-kit/blob/main/docs/ko.md) · [Configuration reference](https://github.com/Anakonn/quality-kit/blob/main/docs/configuration.md) · [MIT](./LICENSE)
 
 Run `quality-kit check` locally and in CI to check formatting, lint rules, TypeScript types, unused code, dependency declarations, duplication, complexity and import cycles. Add local ast-grep rules for your own conventions. Each check can run separately with the same configuration and file selection.

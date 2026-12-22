@@ -47,6 +47,9 @@ jobs:
           bun-version: 1.4.5
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm run build
+      - name: Validate English and Korean user guides
+        if: matrix.os == 'ubuntu-24.04' && matrix.node == 24
+        run: npx --yes --package=@anakonn/docs-cli@0.3.0 docs-kit check --all --max-warnings 0
       - run: pnpm run lint
       - name: Test without networking
         if: runner.os == 'Linux'

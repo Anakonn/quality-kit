@@ -1,0 +1,7 @@
+name: "Quality Kit"
+alias: "코드 검사 도구"
+icon: code
+tagline: "변경을 공유하기 전에 타입스크립트 프로젝트를 검사합니다."
+description: "하나의 설정으로 서식, 린트, 타입, 코드 품질을 검사합니다."
+groups:
+  - { id: quality-kit, label: "Quality Kit", order: 10 }
