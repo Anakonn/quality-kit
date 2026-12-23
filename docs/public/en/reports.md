@@ -12,7 +12,8 @@ draft: false
 ## Capture a report
 
 ~~~sh
-npx quality-kit check --json --max-warnings 0 > quality-report.json
+mkdir -p .wtmp
+npx quality-kit check --json --max-warnings 0 > .wtmp/quality-report.json
 ~~~
 
 Read `ruleId`, `severity` and `location`. Related locations can reveal both copies of a duplicate or the files in a cycle. Review paths and rule messages before sharing the report.

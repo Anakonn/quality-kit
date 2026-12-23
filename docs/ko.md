@@ -16,6 +16,8 @@ bun add --dev --exact quality-kit typescript@7
 
 소스에서 빌드하거나 임시 프로젝트에서 8개 검사를 실행하려면 [개발 환경 안내](../README.md#development)를 참고하세요.
 
+저장소의 임시 보고서는 `.wtmp/`에 보관하고 루트 `.gitignore`에 `/.wtmp/`를 추가하세요. Quality Kit은 소스를 찾을 때 이 폴더를 건너뜁니다.
+
 ## 2. 검사할 프로젝트에서 실행
 
 아래 예시는 pnpm을 사용합니다. npm이나 Bun에서는 `./node_modules/.bin/quality-kit`으로 직접 실행할 수 있습니다.

@@ -1,6 +1,14 @@
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -74,6 +82,8 @@ function smoke(manager, file) {
     'rule.yml',
     'id: no-debug\nlanguage: TypeScript\nseverity: error\nmessage: Remove the debug call.\nrule:\n  pattern: console.debug($X)\n'
   );
+  mkdirSync(join(target, '.wtmp'));
+  put('.wtmp/scratch.ts', 'console.debug(42)');
   run(manager, install[manager]);
   const bin = join(target, 'node_modules/.bin/quality-kit');
   assert.match(run(bin, ['--help']), /Usage/);
@@ -91,6 +101,7 @@ function smoke(manager, file) {
     assert.ok(report.checks.every((c) => c.status === 'passed'));
     assert.deepEqual(report.summary, { errors: 0, warnings: 0, toolErrors: 0 });
   }
+  assert.equal(existsSync(join(target, 'tmp')), false);
   console.log(
     manager,
     run(manager, ['--version']).trim(),

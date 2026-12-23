@@ -14,10 +14,12 @@ draft: false
 Start with one package containing a `tsconfig.json` and an entry file such as `src/index.ts`. Use Node.js 24 or 26 on Linux x64 or macOS arm64. A Bun project also needs Node.js. If you already use TypeScript 7, leave `typescript@7` out of the install command.
 
 ~~~sh
-npm install --save-dev --save-exact quality-kit@0.1.1 typescript@7
+npm install --save-dev --save-exact quality-kit@0.1.2 typescript@7
 npx quality-kit doctor
 npx quality-kit check
 ~~~
+
+Quality Kit skips files in `.wtmp/` during source discovery. Keep generated reports there and add `/.wtmp/` to the repository’s `.gitignore`.
 
 ## Read the first run
 

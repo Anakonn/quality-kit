@@ -12,7 +12,8 @@ draft: false
 ## 보고서 저장하기
 
 ~~~sh
-npx quality-kit check --json --max-warnings 0 > quality-report.json
+mkdir -p .wtmp
+npx quality-kit check --json --max-warnings 0 > .wtmp/quality-report.json
 ~~~
 
 `ruleId`, `severity`, `location`을 읽으세요. 연관 위치에는 중복 코드 양쪽이나 순환 참조에 포함된 파일이 표시될 수 있습니다. 보고서를 공유하기 전 경로와 규칙 메시지를 확인하세요.

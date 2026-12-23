@@ -14,10 +14,12 @@ draft: false
 `tsconfig.json`과 `src/index.ts` 같은 진입 파일이 있는 패키지 하나에서 시작하세요. Linux x64 또는 macOS arm64에서 Node.js 24나 26을 사용합니다. Bun 프로젝트에도 Node.js가 필요합니다. 이미 TypeScript 7을 쓰고 있다면 설치 명령에서 `typescript@7`을 빼세요.
 
 ~~~sh
-npm install --save-dev --save-exact quality-kit@0.1.1 typescript@7
+npm install --save-dev --save-exact quality-kit@0.1.2 typescript@7
 npx quality-kit doctor
 npx quality-kit check
 ~~~
+
+Quality Kit은 소스를 찾을 때 `.wtmp/`를 건너뜁니다. 생성한 보고서는 이 폴더에 보관하고 저장소의 `.gitignore`에 `/.wtmp/`를 추가하세요.
 
 ## 첫 결과 읽기
 

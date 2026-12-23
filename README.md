@@ -23,8 +23,11 @@ Run the installed executable from that project.
 ```sh
 ./node_modules/.bin/quality-kit doctor
 ./node_modules/.bin/quality-kit check
-./node_modules/.bin/quality-kit check --json --max-warnings 0 > quality-report.json
+mkdir -p .wtmp
+./node_modules/.bin/quality-kit check --json --max-warnings 0 > .wtmp/quality-report.json
 ```
+
+Keep local reports in `.wtmp/` and add `/.wtmp/` to your root `.gitignore`. Quality Kit skips that directory during source discovery.
 
 ## Choose a preset
 
