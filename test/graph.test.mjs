@@ -93,8 +93,9 @@ test('generated JSON imports resolve without including assets in the source grap
   });
   p.put(
     'src/index.ts',
-    "import data from '../tmp/generated.json' with { type: 'json' };\nconsole.log(data);\n"
+    "import data from '../.wtmp/generated.json' with { type: 'json' };\nconsole.log(data);\n"
   );
-  p.put('tmp/generated.json', { version: 1 });
+  p.put('.wtmp/generated.json', { version: 1 });
+  p.put('.wtmp/worker.js', 'export const generated = true;\n');
   p.run(0, 'dead-code');
 });

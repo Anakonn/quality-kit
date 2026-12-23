@@ -135,6 +135,8 @@ test('format ignores are explicit, idempotent and independent of VCS, links and 
     'src/node_modules/a.ts',
     'dist/a.ts',
     'foo/tmp/a.ts',
+    '.wtmp/a.ts',
+    'foo/.wtmp/a.ts',
     'coverage/a.ts'
   ])
     p.put(file, ugly);

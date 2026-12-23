@@ -13,7 +13,8 @@ const blocked = new Set([
   '.svelte-kit',
   '.astro',
   '.wrangler',
-  'tmp'
+  'tmp',
+  '.wtmp'
 ]);
 export const defaultGlob = '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
 
