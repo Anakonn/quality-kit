@@ -9,16 +9,20 @@ Quality Kit은 TypeScript 프로젝트의 포맷, 린트, 타입, 미사용 코�
 검사할 프로젝트에서 사용하는 패키지 관리자에 맞춰 한 줄만 실행하세요. 이미 TypeScript 7을 사용한다면 `typescript@7`은 빼고 기존 버전을 유지하세요. 설치 후에는 네트워크 없이 검사할 수 있습니다.
 
 ```sh
-npm install --save-dev --save-exact quality-kit typescript@7
-pnpm add -D -E quality-kit typescript@7
-bun add --dev --exact quality-kit typescript@7
+npm install --save-dev --save-exact quality-kit@0.1.2 typescript@7
+pnpm add -D -E --ignore-scripts quality-kit@0.1.2 typescript@7
+bun add --dev --exact quality-kit@0.1.2 typescript@7
 ```
+
+위 pnpm 명령은 이번 설치에서만 설치 스크립트를 건너뜁니다. 지원 환경에서는 `@ast-grep/cli`의 설치 후 스크립트를 실행하지 않아도 검사할 수 있습니다.
 
 소스에서 빌드하거나 임시 프로젝트에서 8개 검사를 실행하려면 [개발 환경 안내](../README.md#development)를 참고하세요.
 
 저장소의 임시 보고서는 `.wtmp/`에 보관하고 루트 `.gitignore`에 `/.wtmp/`를 추가하세요. Quality Kit은 소스를 찾을 때 이 폴더를 건너뜁니다.
 
 ## 2. 검사할 프로젝트에서 실행
+
+`package.json`의 `scripts`에서 아직 Quality Kit을 호출하지 않는다면 `"quality": "quality-kit check"`를 추가하세요. 터미널에서만 실행하면 미사용 의존성으로 표시될 수 있습니다.
 
 아래 예시는 pnpm을 사용합니다. npm이나 Bun에서는 `./node_modules/.bin/quality-kit`으로 직접 실행할 수 있습니다.
 

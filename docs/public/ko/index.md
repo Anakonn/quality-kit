@@ -15,6 +15,11 @@ draft: false
 
 ~~~sh
 npm install --save-dev --save-exact quality-kit@0.1.2 typescript@7
+~~~
+
+`package.json`의 `scripts`에서 아직 Quality Kit을 호출하지 않는다면 `"quality": "quality-kit check"`를 추가하세요. 터미널에서만 실행하면 미사용 의존성으로 표시될 수 있습니다.
+
+~~~sh
 npx quality-kit doctor
 npx quality-kit check
 ~~~

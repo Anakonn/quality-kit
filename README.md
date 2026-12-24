@@ -13,12 +13,14 @@ Version 0.1 targets one package and one TypeScript project. Use Node.js 24 or 26
 Choose one command in your project. If you already use TypeScript 7, omit `typescript@7` to keep your existing version.
 
 ```sh
-npm install --save-dev --save-exact quality-kit typescript@7
-pnpm add -D -E quality-kit typescript@7
-bun add --dev --exact quality-kit typescript@7
+npm install --save-dev --save-exact quality-kit@0.1.2 typescript@7
+pnpm add -D -E --ignore-scripts quality-kit@0.1.2 typescript@7
+bun add --dev --exact quality-kit@0.1.2 typescript@7
 ```
 
-Run the installed executable from that project.
+The pnpm command skips install scripts for this invocation. Quality Kit works on the supported platforms without the `@ast-grep/cli` postinstall step.
+
+Add `"quality": "quality-kit check"` to `scripts` in your project's `package.json` if no script already calls Quality Kit. This lets the unused dependency check see how the project uses the CLI. Then run these commands from the project root.
 
 ```sh
 ./node_modules/.bin/quality-kit doctor

@@ -15,6 +15,11 @@ Start with one package containing a `tsconfig.json` and an entry file such as `s
 
 ~~~sh
 npm install --save-dev --save-exact quality-kit@0.1.2 typescript@7
+~~~
+
+If no project script calls Quality Kit yet, add `"quality": "quality-kit check"` to `scripts` in `package.json`. This tells the unused dependency check that the project uses the CLI.
+
+~~~sh
 npx quality-kit doctor
 npx quality-kit check
 ~~~
