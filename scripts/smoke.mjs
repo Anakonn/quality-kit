@@ -82,8 +82,10 @@ function smoke(manager, file) {
     'rule.yml',
     'id: no-debug\nlanguage: TypeScript\nseverity: error\nmessage: Remove the debug call.\nrule:\n  pattern: console.debug($X)\n'
   );
-  mkdirSync(join(target, '.wtmp'));
-  put('.wtmp/scratch.ts', 'console.debug(42)');
+  for (const folder of ['.wtmp', '.generated', '.runtime', 'artifacts/packages']) {
+    mkdirSync(join(target, folder), { recursive: true });
+    put(folder + '/scratch.ts', 'console.debug(42)');
+  }
   run(manager, install[manager]);
   const bin = join(target, 'node_modules/.bin/quality-kit');
   assert.match(run(bin, ['--help']), /Usage/);
@@ -96,12 +98,14 @@ function smoke(manager, file) {
       console.error(error.stdout);
       throw error;
     }
+    if (command === 'doctor') rmSync(join(target, '.wtmp'), { recursive: true });
     assert.equal(report.exitCode, 0);
     assert.equal(report.checks.length, 8);
     assert.ok(report.checks.every((c) => c.status === 'passed'));
     assert.deepEqual(report.summary, { errors: 0, warnings: 0, toolErrors: 0 });
   }
   assert.equal(existsSync(join(target, 'tmp')), false);
+  assert.equal(existsSync(join(target, '.wtmp')), false);
   console.log(
     manager,
     run(manager, ['--version']).trim(),

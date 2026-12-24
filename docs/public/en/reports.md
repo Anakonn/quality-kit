@@ -11,6 +11,8 @@ draft: false
 
 ## Capture a report
 
+The following local report can be deleted at any time. In CI, save required results directly to your artifact directory.
+
 ~~~sh
 mkdir -p .wtmp
 npx quality-kit check --json --max-warnings 0 > .wtmp/quality-report.json

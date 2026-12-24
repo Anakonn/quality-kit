@@ -11,6 +11,8 @@ draft: false
 
 ## 보고서 저장하기
 
+아래 예시의 로컬 진단 파일은 언제든 삭제할 수 있습니다. CI에서 보관할 결과는 별도 산출물 경로에 직접 저장하세요.
+
 ~~~sh
 mkdir -p .wtmp
 npx quality-kit check --json --max-warnings 0 > .wtmp/quality-report.json

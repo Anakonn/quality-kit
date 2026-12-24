@@ -14,6 +14,8 @@ const blocked = new Set([
   '.astro',
   '.wrangler',
   'tmp',
+  '.generated',
+  '.runtime',
   '.wtmp'
 ]);
 export const defaultGlob = '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
@@ -81,7 +83,7 @@ export function scan(root: string, directory = '', ruleFiles = false): string[] 
     const name = directory ? directory + '/' + child.name : child.name;
     if (child.isSymbolicLink()) {
       requireConfig(!ruleFiles, 'Symbolic links are not supported in rule directories.');
-    } else if (child.isDirectory() && !blocked.has(child.name)) {
+    } else if (child.isDirectory() && !blocked.has(child.name) && name !== 'artifacts/packages') {
       list.push(...scan(root, name, ruleFiles));
     } else if (
       child.isFile() &&

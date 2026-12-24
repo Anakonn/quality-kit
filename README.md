@@ -13,9 +13,9 @@ Version 0.1 targets one package and one TypeScript project. Use Node.js 24 or 26
 Choose one command in your project. If you already use TypeScript 7, omit `typescript@7` to keep your existing version.
 
 ```sh
-npm install --save-dev --save-exact quality-kit@0.1.2 typescript@7
-pnpm add -D -E --ignore-scripts quality-kit@0.1.2 typescript@7
-bun add --dev --exact quality-kit@0.1.2 typescript@7
+npm install --save-dev --save-exact quality-kit@0.1.3 typescript@7
+pnpm add -D -E --ignore-scripts quality-kit@0.1.3 typescript@7
+bun add --dev --exact quality-kit@0.1.3 typescript@7
 ```
 
 The pnpm command skips install scripts for this invocation. Quality Kit works on the supported platforms without the `@ast-grep/cli` postinstall step.
@@ -29,7 +29,7 @@ mkdir -p .wtmp
 ./node_modules/.bin/quality-kit check --json --max-warnings 0 > .wtmp/quality-report.json
 ```
 
-Keep local reports in `.wtmp/` and add `/.wtmp/` to your root `.gitignore`. Quality Kit skips that directory during source discovery.
+Quality Kit skips `.wtmp/`, `.generated/`, `.runtime/` and the project’s `artifacts/packages/` directory when looking for sources. Keep only disposable diagnostics in `.wtmp/` and add `/.wtmp/` to the root `.gitignore`. Save reports needed by later steps as separate artifacts.
 
 ## Choose a preset
 
