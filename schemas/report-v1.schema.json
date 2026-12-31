@@ -26,6 +26,9 @@
         null
       ]
     },
+    "mode": {
+      "enum": ["default", "release"]
+    },
     "preset": {
       "enum": [
         "base",
@@ -60,7 +63,10 @@
               "dupes",
               "complexity",
               "architecture",
-              "rules"
+              "rules",
+              "elysia",
+              "drizzle",
+              "migration"
             ]
           },
           "status": {
@@ -132,7 +138,10 @@
               "dupes",
               "complexity",
               "architecture",
-              "rules"
+              "rules",
+              "elysia",
+              "drizzle",
+              "migration"
             ]
           },
           "ruleId": {
@@ -165,6 +174,14 @@
               "$ref": "#/$defs/location"
             },
             "minItems": 0
+          },
+          "suggestion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guide": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -194,7 +211,10 @@
               "complexity",
               "architecture",
               "rules",
-              null
+              null,
+              "elysia",
+              "drizzle",
+              "migration"
             ]
           },
           "code": {

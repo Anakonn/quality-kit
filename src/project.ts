@@ -1,13 +1,13 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import type { Check, CheckResult, Diagnostic, Location, Report, Severity } from './index.js';
+import type { EngineCheck, CheckResult, Diagnostic, Location, Report, Severity } from './index.js';
 import type { Config } from './config.js';
 import type { Engine, Runtime } from './engine.js';
 import { Problem, isObject } from './core.js';
 import { matcher, packageData, scan, read, clean } from './paths.js';
 
 const aliases = { 'dead-code': 'deadCode', dupes: 'duplication' } as const;
-export function field(name: Check): keyof Config {
+export function field(name: EngineCheck): keyof Config {
   if (name === 'dead-code' || name === 'dupes') return aliases[name];
   return name;
 }
@@ -46,6 +46,7 @@ function expand(patterns: string[], files: string[], optional: boolean, notes: s
 
 export class Project {
   readonly sources: string[];
+  readonly metadata: string[] = [];
   readonly targets: string[];
   private readonly texts = new Map<string, string>();
 
@@ -54,13 +55,13 @@ export class Project {
     readonly config: Config,
     readonly file: string | null
   ) {
-    this.sources = scan(root);
+    this.sources = scan(root, '', false, this.metadata);
     const include = matcher(config.include),
       ignore = matcher(config.ignore);
     this.targets = this.sources.filter((path) => include(path) && !ignore(path));
   }
 
-  files(name: Check): string[] {
+  files(name: EngineCheck): string[] {
     const opt = this.config;
     if (name === 'dupes' && opt.duplication)
       return this.targets.filter(matcher(opt.duplication.include));

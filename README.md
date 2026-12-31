@@ -6,16 +6,16 @@
 
 Run `quality-kit check` locally and in CI to check formatting, lint rules, TypeScript types, unused code, dependency declarations, duplication, complexity and import cycles. Add local ast-grep rules for your own conventions. Each check can run separately with the same configuration and file selection.
 
-Version 0.1 targets one package and one TypeScript project. Use Node.js 24 or 26 on Linux x64 or macOS arm64. Bun projects also need Node on PATH. Type checking requires TypeScript 7 in your project. Quality Kit pins its analysis tools and works offline after installation.
+Version 0.2 detects Elysia, PostgreSQL Drizzle schemas and migration histories per workspace package. The core checks still target one TypeScript project per invocation. Use Node.js 24 or 26 on Linux x64 or macOS arm64. Bun projects also need Node on PATH. Type checking requires TypeScript 7 in your project. Quality Kit pins its analysis tools and works offline after installation.
 
 ## Install from npm
 
 Choose one command in your project. If you already use TypeScript 7, omit `typescript@7` to keep your existing version.
 
 ```sh
-npm install --save-dev --save-exact quality-kit@0.1.3 typescript@7
-pnpm add -D -E --ignore-scripts quality-kit@0.1.3 typescript@7
-bun add --dev --exact quality-kit@0.1.3 typescript@7
+npm install --save-dev --save-exact quality-kit@0.2.0 typescript@7
+pnpm add -D -E --ignore-scripts quality-kit@0.2.0 typescript@7
+bun add --dev --exact quality-kit@0.2.0 typescript@7
 ```
 
 The pnpm command skips install scripts for this invocation. Quality Kit works on the supported platforms without the `@ast-grep/cli` postinstall step.
@@ -63,6 +63,9 @@ A `quality.config.json` file with the same object also works. See the [configura
 | `init` | Preview a preset. Use `--write` to create a new config. |
 | `doctor` | Show effective entries, enabled checks, scope, overlapping configuration and tool versions. |
 | `check` | Run all enabled checks. Independent checks continue after a failure. |
+| `check --release [--base <ref>]` | Check migration order and production history against a local Git ref or commit. |
+| `guide [technology [topic]]` | List detected roots and read an offline `elysia`, `drizzle`, `migration` or `api` guide. |
+| `guide <rule-id>` | Show where a rule applies, examples and a fix. Supports `--json`. |
 | `format` | Oxfmt checks style. `--write` formats the selected files and checks them again. |
 | `lint` | Oxlint correctness rules and unused variables. Optional type-aware rules include floating promises. |
 | `typecheck` | Run the project's TypeScript 7 compiler with `--noEmit`. |
@@ -83,12 +86,34 @@ Use `--root <dir>` to choose the project, and `--config <file>` for a specific c
 
 JSON mode prints one document to stdout. Consume the stable `ruleId`, `severity` and `location` fields. Positions start at 1 and use UTF-16 columns. Related clone and cycle locations appear in `related`. A tool failure takes precedence over rule failures. A warning budget applies once across the whole run.
 
+## Elysia and Drizzle
+
+Three modules activate independently. Run `quality-kit guide` to see the detected roots. Static analysis requires no framework installation. An Eden client or type import alone leaves server checks off.
+
+| Rules | Focus |
+| --- | --- |
+| `ELY001–006` | Separate application assembly, controllers, services and models. Check feature boundaries, JSON contracts and public field selection. |
+| `DRZ001–006` | Check PostgreSQL table locations, SQL names, timestamps, foreign key deletion and provably duplicate indexes. |
+| `MIG001–002` | Check SQL, snapshots, journal or parent links and custom migration documentation. |
+| `MIG003–004` | Protect the production baseline and check new migration order during a release. |
+
+~~~sh
+quality-kit guide elysia structure
+quality-kit guide DRZ005 --json
+quality-kit guide migration custom
+quality-kit check --release --base origin/prod --json
+~~~
+
+A GitHub Actions PR targeting `prod` automatically enables release mode for `check`. Prepare the comparison commit locally. The default search checks `origin/prod` and then local `prod`. The CLI never fetches a branch. Projects without managed migrations need no production branch.
+
+Read the [walkthrough](https://github.com/Anakonn/quality-kit/blob/main/docs/public/en/standards.md) and [0.2.0 upgrade notes](https://github.com/Anakonn/quality-kit/blob/main/docs/releases/0.2.0.md). Keep the prior exact version until your project passes all applicable checks. There are no per-file suppressions for these modules.
+
 ## Operating boundaries
 
 - The only writing modes are `init --write` and `format --write`. The latter can update a subset before failing. Inspect `changedFiles` and your version-control diff.
 - The analyzer creates temporary working directories for each run and removes them on exit. It does not download rules, install updates, send source code or collect telemetry. The CLI never dispatches project scripts.
 - Install dependencies you trust. TypeScript itself comes from the inspected project. Run untrusted changes in an isolated CI job without credentials. Review local rule messages and paths before sharing reports.
-- Version 0.1 targets JavaScript and TypeScript source files. Keep framework checks, tests, generated-code verification and deployment checks in your own pipeline.
+- Static analysis covers visible declarations and recognized migration layouts. Test dynamic routing, response bodies, transaction behavior and database upgrades separately.
 
 ## Development
 
@@ -99,9 +124,10 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm test
 pnpm run lint
 pnpm run quality
+node scripts/compat.mjs
 node scripts/smoke.mjs all
 ```
 
-The smoke test packs the CLI once, checks the file list, then installs the archive into separate npm, pnpm and Bun projects and runs all eight checks in each. Replace `all` with one manager name to test only that manager. Use `npm pack --ignore-scripts` after building to keep a local tarball.
+The compatibility test installs pinned frameworks in disposable projects, exercises valid and rejected HTTP requests and runs Drizzle Kit. The smoke test packs the CLI once, checks the file list and installs it in separate npm, pnpm and Bun projects. Each installation runs the eight core checks, offline guides and passing and failing standards fixtures. Replace `all` with one manager name to test only that manager. Use `npm pack --ignore-scripts` after building to keep a local tarball.
 
 CI exercises the supported Node and OS combinations and runs the Linux test suite in a network namespace with networking disabled. See the [release procedure](https://github.com/Anakonn/quality-kit/blob/main/docs/releasing.md) and [dependency notices](./NOTICE.md).

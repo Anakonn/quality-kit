@@ -17,7 +17,8 @@ always checks both platforms and uploads the tested Linux Node 24 archive.
 
 ## Release a version
 
-1. Bump `version` in `package.json`, run `pnpm test` and `pnpm run quality`, and
+1. Bump `version` in `package.json`, run `pnpm test`, `pnpm run lint`, `pnpm run quality`,
+   `node scripts/compat.mjs` and `node scripts/smoke.mjs all`, and
    land the change on `main`. Use a new version higher than the current npm release.
 2. Check the exact release commit and push just its tag.
 
@@ -43,6 +44,18 @@ always checks both platforms and uploads the tested Linux Node 24 archive.
    npm view "quality-kit@$version" version dist.integrity dist.attestations
    npm view quality-kit dist-tags.latest
    ```
+
+5. Set `run` to the successful publishing run ID. Download the verified artifact into a fresh directory and compare registry bytes before testing the installed CLI.
+
+   ~~~sh
+   gh run download "$run" -n npm-package -D .generated/release-artifact
+   mkdir -p .generated/registry
+   npm pack "quality-kit@$version" --ignore-scripts --pack-destination .generated/registry
+   cmp .generated/release-artifact/quality-kit.tgz ".generated/registry/quality-kit-$version.tgz"
+   node scripts/smoke.mjs all --registry
+   ~~~
+
+   The registry mode installs the exact version in `package.json` in three new directories. It runs the core checks, version, guides, detection and passing and failing release cases.
 
 If a run fails, check npm before retrying. For a transient failure before
 publication, rerun the failed jobs while the artifact is available, or rerun

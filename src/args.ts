@@ -2,7 +2,10 @@ import { Problem, manifest } from './core.js';
 import type { Command, Preset } from './index.js';
 
 export interface Options {
-  command: Command | 'init';
+  command: Command | 'init' | 'guide';
+  topics: string[];
+  release: boolean;
+  base?: string;
   root?: string;
   config?: string;
   json: boolean;
@@ -12,6 +15,7 @@ export interface Options {
 }
 
 const commands: Record<Options['command'], string> = {
+  guide: 'Read offline guides for elysia, drizzle, migration, api or a rule ID.',
   init: 'Preview a config or create quality.config.ts with --write.',
   doctor: 'Check settings, files, entries and installed tools.',
   check: 'Run every enabled check.',
@@ -29,16 +33,19 @@ function isCommand(name: string): name is Options['command'] {
 }
 export function requested(args: string[]): Command | null {
   const name = args[0];
-  return isCommand(name) && name !== 'init' ? name : null;
+  return isCommand(name) && name !== 'init' && name !== 'guide' ? name : null;
 }
 function flags(command: Options['command']): string[] {
   if (command === 'init') return ['--root', '--preset', '--write'];
   const options = ['--root', '--config', '--json'];
+  if (command === 'guide') return options;
+  if (command === 'check') options.push('--release', '--base');
   if (command !== 'doctor') options.push('--max-warnings');
   if (command === 'format') options.push('--write', '--check');
   return options;
 }
 const argumentsByFlag: Record<string, string> = {
+  '--base': 'ref',
   '--root': 'dir',
   '--config': 'file',
   '--max-warnings': 'n',
@@ -52,6 +59,7 @@ function help(command?: Options['command']) {
     return (
       'quality-kit ' +
       command +
+      (command === 'guide' ? ' [technology [topic] | rule-id]' : '') +
       ' ' +
       options.join(' ') +
       '\n' +
@@ -82,17 +90,24 @@ export function parse(args: string[]): Options | string {
   if (rest.length === 1 && rest[0] === '--help') return help(command);
   const options: Options = {
     command,
+    topics: [],
+    release:
+      command === 'check' &&
+      process.env.GITHUB_ACTIONS === 'true' &&
+      process.env.GITHUB_BASE_REF === 'prod',
     write: false,
     preset: 'base',
     maxWarnings: null,
     json: false
   };
   readFlags(options, rest);
+  if (options.base && !options.release) usage('--base requires --release.');
   return options;
 }
 
 function setValue(options: Options, name: string, value: string) {
-  if (name === '--root') options.root = value;
+  if (name === '--base') options.base = value;
+  else if (name === '--root') options.root = value;
   else if (name === '--config') options.config = value;
   else if (name === '--max-warnings') {
     if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)))
@@ -104,15 +119,23 @@ function setValue(options: Options, name: string, value: string) {
     options.preset = value;
   }
 }
+function topicArgument(options: Options, name: string) {
+  return options.command === 'guide' && !name.startsWith('-') && options.topics.length < 2;
+}
 function readFlags(options: Options, rest: string[]) {
   const { command } = options;
   const seen = new Set<string>();
   for (let index = 0; index < rest.length; index++) {
     const name = rest[index];
+    if (topicArgument(options, name)) {
+      options.topics.push(name);
+      continue;
+    }
     if (!flags(command).includes(name)) usage('Unsupported argument for ' + command + '.');
     if (seen.has(name)) usage('Duplicate option ' + name + '.');
     seen.add(name);
-    if (name === '--write') options.write = true;
+    if (name === '--release') options.release = true;
+    else if (name === '--write') options.write = true;
     else if (name === '--json') options.json = true;
     else if (name !== '--check') {
       const value = rest[++index];

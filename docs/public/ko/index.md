@@ -14,7 +14,7 @@ draft: false
 `tsconfig.json`과 `src/index.ts` 같은 진입 파일이 있는 패키지 하나에서 시작하세요. Linux x64 또는 macOS arm64에서 Node.js 24나 26을 사용합니다. Bun 프로젝트에도 Node.js가 필요합니다. 이미 TypeScript 7을 쓰고 있다면 설치 명령에서 `typescript@7`을 빼세요.
 
 ~~~sh
-npm install --save-dev --save-exact quality-kit@0.1.3 typescript@7
+npm install --save-dev --save-exact quality-kit@0.2.0 typescript@7
 ~~~
 
 `package.json`의 `scripts`에서 아직 Quality Kit을 호출하지 않는다면 `"quality": "quality-kit check"`를 추가하세요. 터미널에서만 실행하면 미사용 의존성으로 표시될 수 있습니다.
@@ -31,6 +31,8 @@ Quality Kit은 소스 탐색 시 `.wtmp/`, `.generated/`, `.runtime/`과 루트 
 `doctor`에서 도구 버전, 활성화한 검사, 진입 파일을 확인합니다. 앱이 실제로 실행하는 파일이 빠졌다면 [프리셋과 진입점](configuration.md)을 조정하세요.
 
 `check`는 서식, 린트, 타입, 미사용 코드, 중복, 복잡도, 순환 참조를 검사합니다. 별도 규칙이 없으면 로컬 규칙 검사는 건너뜁니다. 실패한 항목에서 첫 번째 파일과 위치를 찾아 고치세요.
+
+Elysia 서버나 PostgreSQL용 Drizzle을 사용한다면 [API와 DB 검사](standards.md)에서 추가 모듈과 운영 PR 준비 방법을 확인하세요.
 
 ## 한 항목만 다시 검사하기
 

@@ -149,8 +149,16 @@ function verifySettings(config: QualityConfig) {
     config.duplication && config.duplication.include
   ])
     if (patterns) matcher(patterns);
+  verifyModules(config.modules);
   for (const path of config.rules ?? []) clean(path);
   if (config.typecheck && config.typecheck.project) clean(config.typecheck.project);
+}
+
+function verifyModules(modules: QualityConfig['modules']) {
+  for (const tech of [modules?.elysia, modules?.drizzle])
+    for (const root of tech?.roots ?? []) if (root !== '.') clean(root);
+  if (modules?.drizzle?.schema) clean(modules.drizzle.schema);
+  if (modules?.drizzle?.migrations) clean(modules.drizzle.migrations);
 }
 
 function resolveConfig(user: QualityConfig) {
@@ -201,6 +209,7 @@ function resolveConfig(user: QualityConfig) {
       user.architecture === false
         ? (false as const)
         : { cycles: 'warn' as const, ...user.architecture },
+    modules: user.modules ?? {},
     rules: user.rules ?? []
   };
 }

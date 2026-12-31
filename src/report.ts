@@ -1,4 +1,4 @@
-import type { Command, Report } from './index.js';
+import type { Check, Command, Report } from './index.js';
 import { byPosition, compare, manifest, order } from './core.js';
 import type { Options } from './args.js';
 
@@ -18,11 +18,13 @@ export function empty(command: Command | null): Report {
   };
 }
 
+const sequence: Check[] = [...order, 'elysia', 'drizzle', 'migration'];
+
 function finish(report: Report) {
   const { diagnostics, failures, maxWarnings } = report;
   diagnostics.sort(
     (a, b) =>
-      order.indexOf(a.check) - order.indexOf(b.check) ||
+      sequence.indexOf(a.check) - sequence.indexOf(b.check) ||
       (a.location && b.location
         ? byPosition(a.location, b.location)
         : Number(!!a.location) - Number(!!b.location)) ||
@@ -51,6 +53,29 @@ function retryOptions(report: Report, options?: Options) {
   ].join('');
 }
 
+function rerun(name: Check, options?: Options) {
+  if (name !== 'elysia' && name !== 'drizzle' && name !== 'migration') return name;
+  return (
+    'check' +
+    (options?.release ? ' --release' : '') +
+    (options?.base ? ' --base ' + quote(options.base) : '')
+  );
+}
+
+function showDiagnostic(item: Report['diagnostics'][number]) {
+  const loc = item.location;
+  console.log(
+    '  ' + (loc ? loc.path + ':' + loc.line + ':' + loc.column : 'project'),
+    item.severity,
+    item.ruleId,
+    item.message
+  );
+  if (item.suggestion) console.log('    ' + item.suggestion);
+  if (item.guide) console.log('    ' + item.guide);
+  for (const rel of item.related)
+    console.log('    also at ' + rel.path + ':' + rel.line + ':' + rel.column);
+}
+
 export function print(report: Report, json: boolean, options?: Options) {
   finish(report);
   if (json) {
@@ -68,19 +93,9 @@ export function print(report: Report, json: boolean, options?: Options) {
       '(' + check.files + ' files)'
     );
     for (const detail of check.details) console.log('  ' + detail);
-    for (const item of items) {
-      const loc = item.location;
-      console.log(
-        '  ' + (loc ? loc.path + ':' + loc.line + ':' + loc.column : 'project'),
-        item.severity,
-        item.ruleId,
-        item.message
-      );
-      for (const rel of item.related)
-        console.log('    also at ' + rel.path + ':' + rel.line + ':' + rel.column);
-    }
+    for (const item of items) showDiagnostic(item);
     if (items.length || check.status === 'error')
-      console.log('  Run again with quality-kit ' + check.name + retry);
+      console.log('  Run again with quality-kit ' + rerun(check.name, options) + retry);
   }
   for (const path of report.changedFiles) console.log('Wrote ' + path);
   for (const f of report.failures)

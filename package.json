@@ -1,6 +1,6 @@
 {
   "name": "quality-kit",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "type": "module",
   "description": "Offline TypeScript checks for projects and CI with Oxc, Fallow and ast-grep.",
   "repository": {
@@ -26,6 +26,7 @@
   "files": [
     "dist",
     "schemas",
+    "guides",
     "LICENSE",
     "README.md",
     "NOTICE.md"
@@ -37,9 +38,10 @@
     "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/cli.js',0o755)\"",
     "test": "pnpm run build && node --test test/*.test.mjs",
     "prepack": "pnpm run build",
-    "format": "oxfmt --write src test scripts",
+    "format": "pnpm run build && node dist/cli.js format --write",
     "lint": "oxlint --deny-warnings src test scripts",
     "quality": "pnpm run build && node dist/cli.js check --max-warnings 0",
+    "compat": "pnpm run build && node scripts/compat.mjs",
     "smoke": "pnpm run build && node scripts/smoke.mjs"
   },
   "dependencies": {

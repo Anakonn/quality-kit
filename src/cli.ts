@@ -3,7 +3,7 @@ import { initialize, loadConfig } from './config.js';
 import { parse, requested, type Options } from './args.js';
 import { asFailure, order, Problem } from './core.js';
 import { Runtime, engineFor } from './engine.js';
-import type { Check, CheckResult, Report } from './index.js';
+import type { EngineCheck, CheckResult, Report } from './index.js';
 import { rootOf, local } from './paths.js';
 import { Project, field, ensureInput, type Task } from './project.js';
 import { empty, print } from './report.js';
@@ -13,7 +13,7 @@ import { deadCode, architecture } from './graph.js';
 import { dupes, complexity } from './metrics.js';
 import { rules } from './rules.js';
 
-const runners: Record<Check, (t: Task) => Promise<void>> = {
+const runners: Record<EngineCheck, (t: Task) => Promise<void>> = {
   format,
   lint,
   typecheck,
@@ -46,23 +46,31 @@ async function run(project: Project, runtime: Runtime, options: Options, report:
     report.checks.push(result);
     try {
       if (!enabled) {
-        const message =
-          name === 'rules'
-            ? 'Add YAML files to rules to enable this check.'
-            : 'Set ' + key + ' to an object to enable this check.';
-        if (!all) throw new Problem('CONFIG', message);
-        result.status = 'skipped';
-        result.details.push(message);
+        disabled(result, name, all);
         continue;
       }
-      await runCheck(project, runtime, options, report, result);
+      await runCheck(project, runtime, options, report, result, name);
     } catch (err) {
       result.status = 'error';
       report.failures.push(asFailure(name, err));
     }
   }
+  if (all && !runtime.interrupted) {
+    const { standards } = await import('./standards/index.js');
+    await standards(project, options, report);
+  }
   if (report.checks.every((c) => c.status === 'skipped'))
     throw new Problem('NO_INPUT', 'Enable at least one check.');
+}
+
+function disabled(result: CheckResult, name: EngineCheck, all: boolean) {
+  const message =
+    name === 'rules'
+      ? 'Add YAML files to rules to enable this check.'
+      : 'Set ' + field(name) + ' to an object to enable this check.';
+  if (!all) throw new Problem('CONFIG', message);
+  result.status = 'skipped';
+  result.details.push(message);
 }
 
 async function runCheck(
@@ -70,9 +78,9 @@ async function runCheck(
   runtime: Runtime,
   options: Options,
   report: Report,
-  result: CheckResult
+  result: CheckResult,
+  name: EngineCheck
 ) {
-  const name = result.name;
   const doctor = options.command === 'doctor';
   const files = project.files(name);
   if (name !== 'typecheck') {
@@ -97,6 +105,13 @@ async function runCheck(
     result.status = 'failed';
 }
 
+async function detected(options: Options) {
+  const { discover, describe } = await import('./standards/discovery.js');
+  const root = rootOf(options.root ?? '.');
+  const config = await loadConfig(root, options.config);
+  return describe(discover(new Project(root, config.options, config.file)));
+}
+
 async function main(args: string[]) {
   const report = empty(requested(args));
   let options: Options | undefined;
@@ -109,6 +124,13 @@ async function main(args: string[]) {
     }
     options = parsed;
     report.maxWarnings = options.maxWarnings;
+    if (options.command === 'check') report.mode = options.release ? 'release' : 'default';
+    if (options.command === 'guide') {
+      const { guide } = await import('./standards/guide.js');
+      if (options.topics.length) guide(options.topics, options.json);
+      else guide([], options.json, await detected(options));
+      return 0;
+    }
     const root = rootOf(options.root ?? '.');
     if (options.command === 'init') {
       process.stdout.write(initialize(root, options.preset, options.write));

@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
-import type { Check, Failure, Location } from './index.js';
+import type { Check, EngineCheck, Failure, Location } from './index.js';
 
 export const manifest: { version: string; dependencies: Record<string, string> } = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8')
 );
-export const order: Check[] = [
+export const order: EngineCheck[] = [
   'format',
   'lint',
   'typecheck',

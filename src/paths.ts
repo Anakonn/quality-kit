@@ -77,20 +77,34 @@ export function read(root: string, path: string): string {
   return bytes.toString('utf8');
 }
 
-export function scan(root: string, directory = '', ruleFiles = false): string[] {
+export function scan(
+  root: string,
+  directory = '',
+  ruleFiles = false,
+  metadata?: string[]
+): string[] {
   const list: string[] = [];
   for (const child of readdirSync(join(root, directory), { withFileTypes: true })) {
     const name = directory ? directory + '/' + child.name : child.name;
     if (child.isSymbolicLink()) {
       requireConfig(!ruleFiles, 'Symbolic links are not supported in rule directories.');
     } else if (child.isDirectory() && !blocked.has(child.name) && name !== 'artifacts/packages') {
-      list.push(...scan(root, name, ruleFiles));
+      list.push(...scan(root, name, ruleFiles, metadata));
     } else if (
       child.isFile() &&
       (ruleFiles ? /\.ya?ml$/i : /\.(?:[mc]?[tj]s|[tj]sx)$/).test(child.name)
     ) {
       requireConfig(safeRelative(name), 'Unsupported file name.');
       list.push(name);
+    } else if (
+      metadata &&
+      child.isFile() &&
+      /^(?:package\.json|tsconfig\.json|drizzle\.config\.json|.*\.sql|(?:.*_)?snapshot\.json|_journal\.json)$/.test(
+        child.name
+      )
+    ) {
+      requireConfig(safeRelative(name), 'Unsupported file name.');
+      metadata.push(name);
     }
   }
   return list.sort();

@@ -263,6 +263,56 @@
       },
       "minItems": 0,
       "uniqueItems": true
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "elysia": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "roots": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/path"
+              }
+            }
+          }
+        },
+        "drizzle": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "roots": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/path"
+              }
+            },
+            "schema": {
+              "$ref": "#/$defs/path"
+            },
+            "migrations": {
+              "$ref": "#/$defs/path"
+            }
+          }
+        },
+        "migration": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "base": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]*$"
+            }
+          }
+        }
+      }
     }
   },
   "required": [

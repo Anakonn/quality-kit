@@ -3,7 +3,7 @@ import { constants, accessSync, readFileSync, mkdtempSync, rmSync } from 'node:f
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { Check } from './index.js';
+import type { EngineCheck } from './index.js';
 import { Problem, manifest } from './core.js';
 
 const engineNames = {
@@ -16,10 +16,10 @@ const engineNames = {
   architecture: 'fallow',
   rules: '@ast-grep/cli'
 } as const;
-export function engineFor(name: Check) {
+export function engineFor(name: EngineCheck) {
   return engineNames[name];
 }
-type EngineName = (typeof engineNames)[Check] | 'oxlint-tsgolint';
+type EngineName = (typeof engineNames)[EngineCheck] | 'oxlint-tsgolint';
 const commands = {
   '@ast-grep/cli': 'ast-grep',
   typescript: 'tsc',

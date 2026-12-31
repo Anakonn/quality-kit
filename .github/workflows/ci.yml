@@ -61,6 +61,9 @@ jobs:
         run: |
           node --test test/*.test.mjs
           node dist/cli.js check --max-warnings 0
+      - name: Verify Elysia requests and Drizzle Kit artifacts in temporary projects
+        if: matrix.os == 'ubuntu-24.04' && matrix.node == 24
+        run: node scripts/compat.mjs
       - name: Check packed files and install with all three managers
         run: node scripts/smoke.mjs all "$RUNNER_TEMP/quality-kit.tgz"
       - name: Check for a legacy workspace at the repository root

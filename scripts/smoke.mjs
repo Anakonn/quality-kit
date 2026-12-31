@@ -12,6 +12,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { frameworks } from './consumer.mjs';
+
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const [selection = 'npm', output] = process.argv.slice(2);
 const install = {
@@ -33,6 +35,12 @@ function pack() {
   const paths = tar.files.map((f) => f.path);
   for (const path of [
     'dist/cli.js',
+    'dist/standards/index.js',
+    'dist/standards/guide.js',
+    'guides/elysia.md',
+    'guides/api.md',
+    'guides/drizzle.md',
+    'guides/migration.md',
     'dist/index.js',
     'dist/index.d.ts',
     'schemas/config-v1.schema.json',
@@ -46,8 +54,17 @@ function pack() {
   for (const name of paths)
     assert.match(
       name,
-      /^(?:dist\/[\w-]+(?:\.d\.ts|\.js)|schemas\/(?:config|report)-v1\.schema\.json|LICENSE|README\.md|NOTICE\.md|package\.json)$/
+      /^(?:dist\/(?:standards\/)?[\w-]+(?:\.d\.ts|\.js)|guides\/(?:api|drizzle|elysia|migration)\.md|schemas\/(?:config|report)-v1\.schema\.json|LICENSE|README\.md|NOTICE\.md|package\.json)$/
     );
+  console.log(
+    tar.entryCount,
+    'files',
+    tar.size,
+    'packed',
+    tar.unpackedSize,
+    'unpacked',
+    tar.integrity
+  );
   return tar.filename;
 }
 
@@ -64,7 +81,7 @@ function smoke(manager, file) {
     exports: './src/index.ts',
     scripts: { quality: 'quality-kit check' },
     devDependencies: {
-      'quality-kit': 'file:../' + file,
+      'quality-kit': file ? 'file:../' + file : pkg.version,
       typescript: pkg.devDependencies.typescript
     }
   });
@@ -104,23 +121,24 @@ function smoke(manager, file) {
     assert.ok(report.checks.every((c) => c.status === 'passed'));
     assert.deepEqual(report.summary, { errors: 0, warnings: 0, toolErrors: 0 });
   }
+  frameworks(target, bin, pkg.version);
   assert.equal(existsSync(join(target, 'tmp')), false);
   assert.equal(existsSync(join(target, '.wtmp')), false);
   console.log(
     manager,
     run(manager, ['--version']).trim(),
-    file,
+    file || 'registry@' + pkg.version,
     process.platform,
     process.arch,
     process.version,
-    '8 checks passed'
+    '8 core checks, 3 standards modules, guides and release fixtures passed'
   );
 }
 
 try {
-  const file = pack();
+  const file = output === '--registry' ? undefined : pack();
   for (const manager of managers) smoke(manager, file);
-  if (output) copyFileSync(join(dir, file), output);
+  if (output && file) copyFileSync(join(dir, file), output);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

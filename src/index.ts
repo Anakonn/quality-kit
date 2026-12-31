@@ -36,6 +36,11 @@ export interface QualityConfig {
   complexity?: false | { cyclomatic?: number; cognitive?: number; severity?: Severity };
   architecture?: false | { cycles?: Severity };
   rules?: string[];
+  modules?: {
+    elysia?: { roots?: string[] };
+    drizzle?: { roots?: string[]; schema?: string; migrations?: string };
+    migration?: { base?: string };
+  };
 }
 
 /** Provides editor types. The CLI parses config files statically and never calls this function. */
@@ -43,7 +48,7 @@ export function defineConfig(config: QualityConfig): QualityConfig {
   return config;
 }
 
-export type Check =
+export type EngineCheck =
   | 'format'
   | 'lint'
   | 'typecheck'
@@ -52,7 +57,9 @@ export type Check =
   | 'complexity'
   | 'architecture'
   | 'rules';
-export type Command = Check | 'doctor' | 'check';
+export type ModuleName = 'elysia' | 'drizzle' | 'migration';
+export type Check = EngineCheck | ModuleName;
+export type Command = EngineCheck | 'doctor' | 'check';
 export type Location = { path: string; line: number; column: number };
 export type Diagnostic = {
   check: Check;
@@ -61,6 +68,8 @@ export type Diagnostic = {
   message: string;
   location: Location | null;
   related: Location[];
+  suggestion?: string;
+  guide?: string;
 };
 export type Failure = {
   check: Check | null;
@@ -88,6 +97,7 @@ export interface Report {
   schemaVersion: 1;
   version: string;
   command: Command | null;
+  mode?: 'default' | 'release';
   preset: Preset | null;
   maxWarnings: number | null;
   checks: CheckResult[];
